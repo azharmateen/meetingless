@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digest: {{ repo }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0d1117; color: #c9d1d9; line-height: 1.6; }
+        .container { max-width: 720px; margin: 0 auto; padding: 2rem; }
+        .header { margin-bottom: 2rem; border-bottom: 1px solid #30363d; padding-bottom: 1rem; }
+        h1 { font-size: 1.5rem; color: #f0f6fc; }
+        .meta { color: #8b949e; font-size: 0.9rem; margin-top: 0.25rem; }
+        .stats-bar { display: flex; gap: 1.5rem; margin: 1rem 0; flex-wrap: wrap; }
+        .stat-box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 0.75rem 1rem; text-align: center; min-width: 100px; }
+        .stat-number { font-size: 1.5rem; font-weight: 700; color: #f0f6fc; }
+        .stat-label { font-size: 0.75rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; }
+        .digest-content { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem; }
+        .digest-content h1, .digest-content h2, .digest-content h3 { color: #f0f6fc; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .digest-content h2 { font-size: 1.2rem; border-bottom: 1px solid #21262d; padding-bottom: 0.25rem; }
+        .digest-content h3 { font-size: 1rem; }
+        .digest-content p { margin-bottom: 0.75rem; }
+        .digest-content ul, .digest-content ol { margin-left: 1.5rem; margin-bottom: 0.75rem; }
+        .digest-content li { margin-bottom: 0.25rem; }
+        .digest-content a { color: #58a6ff; text-decoration: none; }
+        .digest-content a:hover { text-decoration: underline; }
+        .digest-content strong { color: #f0f6fc; }
+        .digest-content code { background: #0d1117; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.85rem; }
+        .back-link { display: inline-block; margin-top: 1.5rem; color: #58a6ff; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        .actions { margin-top: 1rem; display: flex; gap: 0.75rem; }
+        button { font-size: 0.85rem; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #30363d; background: #21262d; color: #c9d1d9; cursor: pointer; }
+        button:hover { background: #30363d; }
+        button.primary { background: #238636; border-color: #238636; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ repo }}</h1>
+            <div class="meta">Generated {{ digest.generated_at }} | Last {{ digest.period_hours }} hours</div>
+        </div>
+
+        {% if digest.stats %}
+        <div class="stats-bar">
+            <div class="stat-box">
+                <div class="stat-number">{{ digest.stats.merged_prs }}</div>
+                <div class="stat-label">Merged PRs</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ digest.stats.open_prs }}</div>
+                <div class="stat-label">Open PRs</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ digest.stats.commits }}</div>
+                <div class="stat-label">Commits</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ digest.stats.new_issues }}</div>
+                <div class="stat-label">New Issues</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ digest.stats.contributors }}</div>
+                <div class="stat-label">Contributors</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="digest-content">
+            {{ digest.digest_text | replace('\n', '<br>') | safe }}
+        </div>
+
+        <div class="actions">
+            <button class="primary" onclick="postToSlack()">Post to Slack</button>
+            <button onclick="copyDigest()">Copy as Markdown</button>
+        </div>
+
+        <a href="/" class="back-link">&larr; Back to Dashboard</a>
+    </div>
+
+    <script>
+        async function postToSlack() {
+            const parts = '{{ repo }}'.split('/');
+            const resp = await fetch(`/api/digest/${parts[0]}/${parts[1]}/slack`, { method: 'POST' });
+            if (resp.ok) {
+                alert('Posted to Slack!');
+            } else {
+                const err = await resp.json();
+                alert(`Error: ${err.detail}`);
+            }
+        }
+
+        function copyDigest() {
+            const text = {{ digest.digest_text | tojson }};
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>
