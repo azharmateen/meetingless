@@ -1,5 +1,8 @@
 # meetingless
 
+[![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-blue?logo=anthropic&logoColor=white)](https://claude.ai/code)
+
+
 **GitHub activity to async standup generator.** Kill your daily standup meetings. Get AI-generated digests posted to Slack instead.
 
 ```
